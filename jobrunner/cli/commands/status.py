@@ -6,21 +6,18 @@ import typer
 from rich.console import Console
 from rich.table import Table
 
-app = typer.Typer(no_args_is_help=False)
 console = Console()
 
 
-@app.callback(invoke_without_command=True)
 def check_status(
     host: str = typer.Argument(None, help="Host name to check. Omit to check all built-in hosts."),
 ) -> None:
     """Check connectivity and resource status of remote hosts."""
-    from jobrunner.config.defaults import DEFAULT_PROFILES
     from jobrunner.backends.base import get_backend
+    from jobrunner.config.defaults import DEFAULT_PROFILES
 
-    # Import backends so they register
-    import jobrunner.backends.ssh  # noqa: F401
     import jobrunner.backends.gcloud  # noqa: F401
+    import jobrunner.backends.ssh  # noqa: F401
 
     targets = {}
     if host:

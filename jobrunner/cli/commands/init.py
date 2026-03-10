@@ -8,7 +8,6 @@ import typer
 import yaml
 from rich.console import Console
 
-app = typer.Typer(no_args_is_help=True)
 console = Console()
 
 _TEMPLATE = {
@@ -36,10 +35,9 @@ _TEMPLATE = {
 }
 
 
-@app.callback(invoke_without_command=True)
 def init_config(
     output: Path = typer.Argument("job.yaml", help="Output file path for the new config."),
-    host: str = typer.Option("spark", "--host", "-h", help="Default host to use."),
+    host: str = typer.Option("spark", "--host", help="Default host to use."),
     name: str = typer.Option("my-job", "--name", "-n", help="Job name."),
 ) -> None:
     """Generate a starter job config file."""

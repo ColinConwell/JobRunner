@@ -12,31 +12,27 @@ from jobrunner.utils.logging import get_logger
 logger = get_logger("cli.run")
 console = Console()
 
-app = typer.Typer(no_args_is_help=True)
 
-
-@app.callback(invoke_without_command=True)
 def run_job(
     config: Path = typer.Argument(..., help="Path to the job config file."),
     dry_run: bool = typer.Option(False, "--dry-run", "-n", help="Show what would run without executing."),
     stream: bool = typer.Option(True, "--stream/--no-stream", help="Stream output in real time."),
 ) -> None:
     """Execute a job as defined in a config file."""
-    from jobrunner.config.loader import load_config
     from jobrunner.backends.base import get_backend
+    from jobrunner.config.loader import load_config
     from jobrunner.provisioners.base import ProvisionerPipeline
-    from jobrunner.provisioners.git import GitProvisioner
     from jobrunner.provisioners.docker import DockerProvisioner
     from jobrunner.provisioners.env import EnvProvisioner
+    from jobrunner.provisioners.git import GitProvisioner
     from jobrunner.provisioners.install import InstallProvisioner
     from jobrunner.runners.base import get_runner
 
-    # Force-import runner modules so they register themselves
-    import jobrunner.runners.script  # noqa: F401
-    import jobrunner.runners.training  # noqa: F401
+    import jobrunner.runners.distributed  # noqa: F401
     import jobrunner.runners.docker  # noqa: F401
     import jobrunner.runners.notebook  # noqa: F401
-    import jobrunner.runners.distributed  # noqa: F401
+    import jobrunner.runners.script  # noqa: F401
+    import jobrunner.runners.training  # noqa: F401
 
     job, host = load_config(config)
 

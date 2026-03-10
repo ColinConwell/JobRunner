@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import abc
 from dataclasses import dataclass, field
-from typing import IO, Any
+from typing import Any
 
 from jobrunner.config.models import HostConfig
 

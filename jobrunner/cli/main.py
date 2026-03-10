@@ -15,10 +15,10 @@ app = typer.Typer(
     no_args_is_help=True,
 )
 
-app.add_typer(run.app, name="run", help="Run a job from a config file.")
+app.command("run", help="Run a job from a config file.")(run.run_job)
 app.add_typer(list_cmd.app, name="list", help="List available hosts and jobs.")
-app.add_typer(status.app, name="status", help="Check status of remote hosts.")
-app.add_typer(init.app, name="init", help="Scaffold a new job config.")
+app.command("status", help="Check status of remote hosts.")(status.check_status)
+app.command("init", help="Scaffold a new job config.")(init.init_config)
 
 
 @app.callback()

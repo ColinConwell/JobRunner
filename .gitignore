@@ -1,3 +1,11 @@
+# Projectops
+reference
+
+# Sensitive
+.env.*
+.env
+!.env.example
+
 # IDE + AI
 .vscode/
 .cursorignore
@@ -23,3 +31,7 @@ pytest.log
 pytest.xml
 pytest.log.html
 pytest.log.xml
+
+# Local test configs (contain host-specific paths and secrets)
+testing/local/configs/
+testing/local/conftest_local.py
