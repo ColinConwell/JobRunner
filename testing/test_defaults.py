@@ -7,38 +7,37 @@ from jobrunner.config.models import BackendType
 
 
 class TestDefaultProfiles:
-    def test_spark_profile(self):
-        p = get_default_profile("spark")
+    def test_ssh_template(self):
+        p = get_default_profile("ssh-template")
         assert p is not None
-        assert p.name == "spark"
-        assert p.hostname == "dgx-spark-coquito"
-        assert p.user == "colinconwell"
+        assert p.name == "ssh-template"
+        assert p.hostname == "remote-host.local"
+        assert p.user == "developer"
         assert p.backend == BackendType.SSH
-        assert p.resources.gpu_type == "gb10"
         assert p.resources.gpus == 1
         assert p.docker.enabled is True
         assert p.docker.gpu_passthrough is True
 
-    def test_gcloud_profile(self):
-        p = get_default_profile("gcloud")
+    def test_gcloud_template(self):
+        p = get_default_profile("gcloud-template")
         assert p is not None
         assert p.backend == BackendType.GCLOUD
-        assert p.project == "dauntless-graph-424219-n6"
+        assert p.project == "my-gcp-project-id"
         assert p.resources.machine_type == "g2-standard-4"
         assert p.resources.gpu_type == "nvidia-l4"
 
-    def test_csail_profile(self):
-        p = get_default_profile("csail")
+    def test_cluster_template(self):
+        p = get_default_profile("cluster-template")
         assert p is not None
-        assert p.hostname == "coats.csail.mit.edu"
-        assert p.ssh.proxy_jump == "jump.csail.mit.edu"
+        assert p.hostname == "login-node.example.edu"
+        assert p.ssh.proxy_jump == "jump.example.edu"
         assert p.ssh.forward_agent is True
 
     def test_unknown_returns_none(self):
         assert get_default_profile("nonexistent") is None
 
     def test_all_profiles_registered(self):
-        assert "spark" in DEFAULT_PROFILES
-        assert "gcloud" in DEFAULT_PROFILES
-        assert "csail" in DEFAULT_PROFILES
+        assert "ssh-template" in DEFAULT_PROFILES
+        assert "gcloud-template" in DEFAULT_PROFILES
+        assert "cluster-template" in DEFAULT_PROFILES
         assert len(DEFAULT_PROFILES) == 3

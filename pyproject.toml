@@ -8,7 +8,7 @@ version = "0.1.0"
 description = "Configuration-driven job execution across SSH hosts, Google Cloud, and Hugging Face."
 readme = "README.md"
 authors = [
-    { name = "Colin Conwell", email = "colinconwell@gmail.com" }
+    { name = "Developer", email = "developer@dev.com" }
 ]
 license = "GPL-3.0-or-later"
 requires-python = ">=3.11"

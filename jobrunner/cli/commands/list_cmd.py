@@ -46,12 +46,15 @@ def list_hosts(
 @app.command("jobs")
 def list_jobs(
     config_dir: Path = typer.Option(
-        Path.cwd() / "configs" / "jobs",
+        None,
         "--dir",
         help="Directory to search for job configs.",
     ),
 ) -> None:
-    """List job config files in the configs directory."""
+    """List job config files in devops/jobs/ or configs/jobs/."""
+    if config_dir is None:
+        devops_jobs = Path.cwd() / "devops" / "jobs"
+        config_dir = devops_jobs if devops_jobs.exists() else Path.cwd() / "configs" / "jobs"
     table = Table(title="Job Configs")
     table.add_column("File", style="bold")
     table.add_column("Name")

@@ -83,22 +83,22 @@ class TestDeepMerge:
 
 
 class TestLoadHostProfile:
-    def test_builtin_spark(self):
-        host = load_host_profile("spark")
-        assert host.name == "spark"
-        assert host.hostname == "dgx-spark-coquito"
-        assert host.user == "colinconwell"
+    def test_builtin_ssh_template(self):
+        host = load_host_profile("ssh-template")
+        assert host.name == "ssh-template"
+        assert host.hostname == "remote-host.local"
+        assert host.user == "developer"
         assert host.backend == BackendType.SSH
 
-    def test_builtin_gcloud(self):
-        host = load_host_profile("gcloud")
+    def test_builtin_gcloud_template(self):
+        host = load_host_profile("gcloud-template")
         assert host.backend == BackendType.GCLOUD
-        assert host.project == "dauntless-graph-424219-n6"
+        assert host.project == "my-gcp-project-id"
 
-    def test_builtin_csail(self):
-        host = load_host_profile("csail")
-        assert host.hostname == "coats.csail.mit.edu"
-        assert host.ssh.proxy_jump == "jump.csail.mit.edu"
+    def test_builtin_cluster_template(self):
+        host = load_host_profile("cluster-template")
+        assert host.hostname == "login-node.example.edu"
+        assert host.ssh.proxy_jump == "jump.example.edu"
 
     def test_unknown_raises(self):
         with pytest.raises(FileNotFoundError, match="not found"):
@@ -214,9 +214,9 @@ class TestLoadConfig:
 
     def test_job_falls_back_to_builtin_host(self, tmp_path):
         job_file = tmp_path / "myjob.yaml"
-        job_file.write_text(yaml.dump({"name": "myjob", "host": "spark"}))
+        job_file.write_text(yaml.dump({"name": "myjob", "host": "ssh-template"}))
         job, host = load_config(job_file)
-        assert host.hostname == "dgx-spark-coquito"
+        assert host.hostname == "remote-host.local"
 
     def test_toml_config(self, tmp_path):
         hosts_dir = tmp_path / "hosts"

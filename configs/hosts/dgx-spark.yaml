@@ -1,6 +1,6 @@
-name: spark
-hostname: dgx-spark-coquito
-user: colinconwell
+name: dgx-spark
+hostname: dgx-spark
+user: developer
 backend: ssh
 
 ssh:

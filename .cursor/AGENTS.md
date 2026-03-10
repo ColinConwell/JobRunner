@@ -3,7 +3,7 @@
 ## Project Overview
 
 JobRunner is a Python library and CLI for configuration-driven job execution on remote compute.
-It targets SSH hosts (DGX Spark, CSAIL machines), Google Cloud Compute Engine, and Hugging Face Jobs
+It targets SSH hosts, Google Cloud Compute Engine, and Hugging Face Jobs
 with a unified config format and modular backend/runner architecture.
 
 ## Repository Layout
@@ -14,7 +14,7 @@ jobrunner/               # Main package (importable as `jobrunner`)
   config/
     models.py            # Pydantic v2 models: HostConfig, JobConfig, SSHConfig, etc.
     loader.py            # YAML/TOML/Python config loading, env-var substitution, host merging
-    defaults.py          # Built-in host profiles (spark, gcloud, csail)
+    defaults.py          # Built-in template host profiles (generic, no personal data)
   backends/
     base.py              # Abstract Backend class + registry (register_backend / get_backend)
     ssh.py               # Fabric-based SSH backend
@@ -45,20 +45,19 @@ jobrunner/               # Main package (importable as `jobrunner`)
     logging.py           # Rich-based structured logging
     templates.py         # Jinja2 config templating
 configs/
-  hosts/                 # Seed host profiles (YAML)
-    spark.yaml           # NVIDIA DGX Spark (GB10)
-    gcloud.yaml          # GCP Compute Engine defaults
-    csail.yaml           # MIT CSAIL cluster
-  jobs/                  # Example job configs
-    example_training.yaml
+  hosts/                 # Template/example host profiles (committed to repo)
+  jobs/                  # Template/example job configs (committed to repo)
+devops/                  # Local host/job configs for real infrastructure (.gitignored)
+  hosts/                 # Your real host profiles (YAML)
+  jobs/                  # Your real job configs (YAML)
 testing/                 # Test suite
   test_models.py         # Config model unit tests
   test_loader.py         # Config loader tests
   test_ssh.py            # SSH config parser tests
-  local/                 # Integration tests against real hosts (.gitignore-d configs)
+  local/                 # Integration tests (auto-discover configs from devops/)
 scripts/
   setup_remote.sh        # Bootstrap script for new remote hosts
-reference/               # Symlink to at-cloud-scripts (internal reference, .gitignore-d)
+reference/               # Symlink to internal cloud-scripts repo (.gitignored)
 ```
 
 ## Architecture Patterns
@@ -70,16 +69,27 @@ reference/               # Symlink to at-cloud-scripts (internal reference, .git
 - **Provisioner pipeline**: `ProvisionerPipeline` runs a list of `Provisioner` instances in
   order (git -> install -> env -> docker). Each returns `list[CommandResult]`.
 - **Config cascade**: Job configs reference a host by name. The loader resolves the host from:
-  (1) file-based profiles in `configs/hosts/`, (2) built-in defaults in `config/defaults.py`,
+  (1) file-based profiles in `devops/hosts/` or `configs/hosts/`,
+  (2) built-in defaults in `config/defaults.py`,
   (3) auto-discovered SSH config entries. Docker configs merge host-level defaults with
   job-level overrides via deep merge.
 
 ## Config File Conventions
 
-- Job configs go in `configs/jobs/` (YAML preferred).
-- Host profiles go in `configs/hosts/`.
+- **Template/example configs** go in `configs/` and are committed to the repo. These contain
+  generic placeholder values and serve as starting points.
+- **Real/local configs** go in `devops/` and are gitignored. This is where developers put
+  their actual host profiles and job configs with real hostnames, credentials, and project IDs.
+- Job configs go in `{devops,configs}/jobs/` (YAML preferred).
+- Host profiles go in `{devops,configs}/hosts/`.
 - Environment variables in config values use `${VAR}` syntax and are substituted at load time.
-- The config search path is: `$JOBRUNNER_CONFIG_DIR` > `./configs/` > `./` > `~/.config/jobrunner/`.
+- The config search path is: `$JOBRUNNER_CONFIG_DIR` > `./devops/` > `./configs/` > `./` > `~/.config/jobrunner/`.
+
+## Setting Up Local Configs
+
+1. Create `devops/hosts/` and `devops/jobs/` (already gitignored).
+2. Copy a template from `configs/hosts/` and fill in real values.
+3. Integration tests in `testing/local/` auto-discover configs from `devops/`.
 
 ## Key Dependencies
 
@@ -103,11 +113,13 @@ reference/               # Symlink to at-cloud-scripts (internal reference, .git
 
 - Package source lives in `jobrunner/` (flat, not under `src/`).
 - Tests live in `testing/`.
-- Local/integration test configs live in `testing/local/configs/` and are .gitignore-d.
-- The `reference/` directory is a symlink to an internal cloud-scripts repo and is .gitignore-d.
+- Local/real-infrastructure configs live in `devops/` and are gitignored.
+- Template/example configs live in `configs/` and are committed.
+- The `reference/` directory is a symlink to an internal cloud-scripts repo and is gitignored.
 - Config models use Pydantic v2 with `model_validator` for cross-field defaults.
 - All backends and runners use a registration pattern -- new implementations should call
   `register_backend()` or `register_runner()` at module scope.
+- Never commit personal hostnames, usernames, project IDs, or SSH key paths to the repo.
 
 ## Adding a New Backend
 
@@ -124,11 +136,3 @@ reference/               # Symlink to at-cloud-scripts (internal reference, .git
 3. Call `register_runner("my_runner", MyRunner)` at module scope.
 4. Add the name to `RunnerType` enum in `config/models.py`.
 5. Import the module in `cli/commands/run.py`.
-
-## Real Host Reference
-
-- **DGX Spark**: hostname `dgx-spark-coquito`, SSH via NVIDIA Sync key, Grace Blackwell GB10
-- **GCP**: project `dauntless-graph-424219-n6`, account `coco@after-thought.ai`,
-  SSH key `~/.ssh/authkeys/gcloud`
-- **CSAIL**: proxy jump through `jump.csail.mit.edu`, hosts include coats, manitoulin, somerset
-- **AWS**: uses cloud-scripts patterns from `reference/cloud-scripts/`

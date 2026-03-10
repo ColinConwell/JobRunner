@@ -32,6 +32,5 @@ pytest.xml
 pytest.log.html
 pytest.log.xml
 
-# Local test configs (contain host-specific paths and secrets)
-testing/local/configs/
-testing/local/conftest_local.py
+# Local devops configs (contain host-specific paths and credentials)
+devops/

@@ -16,6 +16,7 @@ from jobrunner.config.defaults import DEFAULT_PROFILES
 from jobrunner.config.models import HostConfig, JobConfig, JobRunnerConfig
 
 _SEARCH_PATHS: list[Path] = [
+    Path.cwd() / "devops",
     Path.cwd() / "configs",
     Path.cwd(),
     Path.home() / ".config" / "jobrunner",

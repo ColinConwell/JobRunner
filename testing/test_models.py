@@ -172,12 +172,12 @@ class TestHostConfig:
 
     def test_full(self):
         cfg = HostConfig(
-            name="spark",
-            hostname="dgx-spark-coquito",
-            user="colinconwell",
+            name="gpu-box",
+            hostname="gpu-host.local",
+            user="developer",
             backend=BackendType.SSH,
             ssh=SSHConfig(port=22, identity_file="~/.ssh/key"),
-            resources=ResourceConfig(gpus=1, gpu_type="gb10"),
+            resources=ResourceConfig(gpus=1, gpu_type="nvidia-a100"),
             docker=DockerConfig(enabled=True, gpu_passthrough=True),
             installs=[InstallConfig(method=InstallMethod.APT, packages=["git"])],
         )
@@ -187,28 +187,28 @@ class TestHostConfig:
 
     def test_gcloud_host(self):
         cfg = HostConfig(
-            name="gcloud",
+            name="my-gcloud",
             hostname="",
-            user="coco",
+            user="developer",
             backend=BackendType.GCLOUD,
-            project="dauntless-graph-424219-n6",
-            service_account="coco@after-thought.ai",
+            project="my-gcp-project-id",
+            service_account="developer@dev.com",
         )
         assert cfg.backend == BackendType.GCLOUD
-        assert cfg.project == "dauntless-graph-424219-n6"
+        assert cfg.project == "my-gcp-project-id"
 
     def test_proxy_jump_host(self):
         cfg = HostConfig(
-            name="csail",
-            hostname="coats.csail.mit.edu",
-            user="colinconwell",
+            name="cluster",
+            hostname="login-node.example.edu",
+            user="developer",
             ssh=SSHConfig(
-                proxy_jump="jump.csail.mit.edu",
+                proxy_jump="jump.example.edu",
                 forward_agent=True,
                 options={"GSSAPIAuthentication": "yes"},
             ),
         )
-        assert cfg.ssh.proxy_jump == "jump.csail.mit.edu"
+        assert cfg.ssh.proxy_jump == "jump.example.edu"
         assert cfg.ssh.forward_agent is True
 
     def test_metadata(self):

@@ -1,4 +1,8 @@
-"""Built-in default host profiles."""
+"""Built-in default host profiles.
+
+These are generic templates, not tied to any specific user or infrastructure.
+For real host profiles, create YAML files in devops/hosts/ (gitignored).
+"""
 
 from __future__ import annotations
 
@@ -10,31 +14,31 @@ from jobrunner.config.models import (
     SSHConfig,
 )
 
-SPARK_PROFILE = HostConfig(
-    name="spark",
-    hostname="dgx-spark-coquito",
-    user="colinconwell",
+SSH_TEMPLATE = HostConfig(
+    name="ssh-template",
+    hostname="remote-host.local",
+    user="developer",
     backend=BackendType.SSH,
     ssh=SSHConfig(
-        identity_file="~/Library/Application Support/NVIDIA/Sync/config/nvsync.key",
+        identity_file="~/.ssh/id_ed25519",
         port=22,
     ),
     resources=ResourceConfig(
-        gpu_type="gb10",
+        gpu_type="nvidia-a100",
         gpus=1,
-        cpus=12,
-        memory="128GB",
+        cpus=16,
+        memory="64GB",
     ),
     docker=DockerConfig(enabled=True, gpu_passthrough=True),
 )
 
-GCLOUD_PROFILE = HostConfig(
-    name="gcloud",
+GCLOUD_TEMPLATE = HostConfig(
+    name="gcloud-template",
     hostname="",
-    user="coco",
+    user="developer",
     backend=BackendType.GCLOUD,
     ssh=SSHConfig(
-        identity_file="~/.ssh/authkeys/gcloud",
+        identity_file="~/.ssh/id_gcloud",
     ),
     resources=ResourceConfig(
         machine_type="g2-standard-4",
@@ -42,26 +46,26 @@ GCLOUD_PROFILE = HostConfig(
         gpus=1,
         zone="us-central1-a",
     ),
-    project="dauntless-graph-424219-n6",
+    project="my-gcp-project-id",
     docker=DockerConfig(enabled=True, gpu_passthrough=True),
 )
 
-CSAIL_PROFILE = HostConfig(
-    name="csail",
-    hostname="coats.csail.mit.edu",
-    user="colinconwell",
+CLUSTER_TEMPLATE = HostConfig(
+    name="cluster-template",
+    hostname="login-node.example.edu",
+    user="developer",
     backend=BackendType.SSH,
     ssh=SSHConfig(
-        proxy_jump="jump.csail.mit.edu",
+        proxy_jump="jump.example.edu",
         forward_agent=True,
         options={"GSSAPIAuthentication": "yes", "GSSAPIDelegateCredentials": "yes"},
     ),
 )
 
 DEFAULT_PROFILES: dict[str, HostConfig] = {
-    "spark": SPARK_PROFILE,
-    "gcloud": GCLOUD_PROFILE,
-    "csail": CSAIL_PROFILE,
+    "ssh-template": SSH_TEMPLATE,
+    "gcloud-template": GCLOUD_TEMPLATE,
+    "cluster-template": CLUSTER_TEMPLATE,
 }
 
 

@@ -34,7 +34,7 @@ test-v *args='':
 test-unit:
 	python -m pytest testing/ -v --ignore=testing/local
 
-# Run integration tests against real hosts (requires local configs)
+# Run integration tests against real hosts (requires devops/ configs)
 test-integration:
 	python -m pytest testing/local/ -v
 

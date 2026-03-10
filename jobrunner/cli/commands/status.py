@@ -13,21 +13,32 @@ def check_status(
     host: str = typer.Argument(None, help="Host name to check. Omit to check all built-in hosts."),
 ) -> None:
     """Check connectivity and resource status of remote hosts."""
+    from pathlib import Path as _Path
+
     from jobrunner.backends.base import get_backend
     from jobrunner.config.defaults import DEFAULT_PROFILES
+    from jobrunner.config.loader import load_host_profile
 
     import jobrunner.backends.gcloud  # noqa: F401
     import jobrunner.backends.ssh  # noqa: F401
 
     targets = {}
     if host:
-        if host in DEFAULT_PROFILES:
-            targets[host] = DEFAULT_PROFILES[host]
-        else:
+        try:
+            targets[host] = load_host_profile(host)
+        except FileNotFoundError:
             console.print(f"[red]Unknown host: {host}[/red]")
             raise typer.Exit(code=1)
     else:
-        targets = dict(DEFAULT_PROFILES)
+        devops_hosts = _Path.cwd() / "devops" / "hosts"
+        if devops_hosts.exists():
+            for f in sorted(devops_hosts.glob("*.yaml")) + sorted(devops_hosts.glob("*.yml")):
+                try:
+                    targets[f.stem] = load_host_profile(f.stem)
+                except Exception:
+                    pass
+        if not targets:
+            targets = dict(DEFAULT_PROFILES)
 
     table = Table(title="Host Status")
     table.add_column("Host", style="bold")

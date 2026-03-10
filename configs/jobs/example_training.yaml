@@ -1,10 +1,10 @@
 name: resnet-finetune
-host: spark
+host: my-gpu-box
 
 repo:
   url: git@github.com:user/my-training-repo.git
   branch: main
-  clone_dir: /home/colinconwell/projects/my-training-repo
+  clone_dir: /home/developer/projects/my-training-repo
 
 docker:
   enabled: true

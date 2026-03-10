@@ -1,10 +1,10 @@
-name: gcloud
+name: my-gcloud
 hostname: ""
-user: coco
+user: developer
 backend: gcloud
 
 ssh:
-  identity_file: ~/.ssh/authkeys/gcloud
+  identity_file: ~/.ssh/google_compute_engine
 
 resources:
   machine_type: g2-standard-4
@@ -13,7 +13,7 @@ resources:
   zone: us-central1-a
   disk_size_gb: 200
 
-project: dauntless-graph-424219-n6
+project: my-gcp-project-id
 
 docker:
   enabled: true
