@@ -1,0 +1,25 @@
+name: spark
+hostname: dgx-spark-coquito
+user: colinconwell
+backend: ssh
+
+ssh:
+  identity_file: "~/Library/Application Support/NVIDIA/Sync/config/nvsync.key"
+  port: 22
+
+resources:
+  gpu_type: gb10
+  gpus: 1
+  cpus: 12
+  memory: 128GB
+
+docker:
+  enabled: true
+  gpu_passthrough: true
+
+env:
+  type: uv
+
+installs:
+  - method: apt
+    packages: [git, tmux, htop]

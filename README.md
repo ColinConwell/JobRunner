@@ -1,2 +1,14 @@
 # JobRunner
-Scripts for launching jobs in remote and cloud-based development environments.
+
+Configuration-driven job execution across SSH hosts, Google Cloud Compute Engine, and Hugging Face Jobs.
+
+```
+pip install -e ".[all]"
+```
+
+```
+jobrunner run configs/jobs/example_training.yaml
+jobrunner list hosts
+jobrunner status
+jobrunner init my_job.yaml
+```

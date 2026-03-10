@@ -1,0 +1,29 @@
+name: resnet-finetune
+host: spark
+
+repo:
+  url: git@github.com:user/my-training-repo.git
+  branch: main
+  clone_dir: /home/colinconwell/projects/my-training-repo
+
+docker:
+  enabled: true
+  image: nvcr.io/nvidia/pytorch:24.03-py3
+  gpu_passthrough: true
+  volumes:
+    - /data:/data
+
+runner:
+  type: training
+  framework: pytorch
+  entrypoint: train.py
+  args:
+    epochs: 100
+    batch_size: 32
+    lr: 0.001
+
+env:
+  WANDB_API_KEY: "${WANDB_API_KEY}"
+
+pre_commands:
+  - pip install -r requirements.txt

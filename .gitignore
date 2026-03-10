@@ -1,0 +1,25 @@
+# IDE + AI
+.vscode/
+.cursorignore
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+*.pyw
+*.pyz
+
+# Build
+build/
+dist/
+*.egg-info/
+
+# Testing
+.pytest_cache/
+.coverage
+coverage.xml
+pytest.log
+pytest.xml
+pytest.log.html
+pytest.log.xml
