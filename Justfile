@@ -91,6 +91,26 @@ init output='job.yaml' *args='':
 	jobrunner init {{output}} {{args}}
 
 # ============================================================================
+# Integration Test Jobs (devops/tests)
+# ============================================================================
+
+# Run all integration test jobs (dry-run by default)
+test-jobs *args='--dry-run':
+	python devops/tests/run_all.py {{args}}
+
+# Run integration test jobs for real
+test-jobs-live *args='':
+	python devops/tests/run_all.py {{args}}
+
+# Run a specific task on a specific host
+test-job task host *args='':
+	python devops/tests/run_all.py --task {{task}} --host {{host}} {{args}}
+
+# Sync results from remote hosts only
+test-sync *args='':
+	python devops/tests/run_all.py --sync-only {{args}}
+
+# ============================================================================
 # Remote Operations
 # ============================================================================
 
